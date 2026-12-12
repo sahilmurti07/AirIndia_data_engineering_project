@@ -117,50 +117,18 @@ dp.create_auto_cdc_flow(
 
 # gold business view
 
-dp.create_streaming_table("silver_obt")
-
-@dp.append_flow(
-  target = "silver_obt",
-  name = "obt_bookings",
+@dp.table(
+    name = "silver_obt"
 )
 
-def silver_bookings():
-    df = spark.readStream.table("silver_bookings")
+def silver_obt():
+    bookings = spark.readStream.table("silver_bookings")
+    passengers = spark.read.table("silver_passengers")
+    flights = spark.read.table("silver_flights")
+    airports = spark.read.table("silver_airports")
+    df = bookings\
+        .join(passengers,["passenger_id"])\
+        .join(flights,["flight_id"])\
+        .join(airports,["airport_id"])\
+        .drop("modifiedDate")   
     return df
-
-
-@dp.append_flow(
-  target = "silver_obt",
-  name = "obt_passengers",
-)
-
-def silver_passengers():
-    df = spark.readStream.table("silver_passengers")
-    return df
-
-
-
-@dp.append_flow(
-  target = "silver_obt",
-  name = "obt_flights",
-)
-
-def silver_flights():
-    df = spark.readStream.table("silver_flights")
-    return df    
-
-
-@dp.append_flow(
-  target = "silver_obt",
-  name = "obt_airports",
-)
-
-def silver_airports():
-    df = spark.readStream.table("silver_airports")
-    return df
-
-
-
-
-
-

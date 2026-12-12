@@ -52,10 +52,10 @@ AirIndia_flight_WS/
 ### 4. Silver Transformations — `silver_transformations.py` (SDP)
 - **bookings**: staging → type casting (`booking_date`→timestamp, `amount`→double) → `silver_bookings` with 6 data-quality **expectations** (`expect_all_or_drop`: `booking_id`, `passenger_id`, `flight_id`, `airport_id`, `booking_date` not null and `amount >= 0` — invalid rows are dropped)
 - **airports / passengers / flights**: staging views → **Auto CDC flow (SCD Type 1)** keyed on `airport_id` / `passenger_id` / `flight_id` into `silver_*` streaming tables, each enforced with the same expectations
-- **`silver_obt`**: streaming table that consolidates all four silver tables via **append flows** (`obt_bookings`, `obt_passengers`, `obt_flights`, `obt_airports`)
+- **`silver_obt`**: business view joining bookings + passengers + flights + airports — every row is fully populated with attributes from all four entities
 
 ### 5. Gold Star Schema — `gold.py` (SDP)
-- Dimension views read from `silver_obt` (with `skipChangeCommits`) and build **SCD Type 2 dimensions** via Auto CDC (sequenced by `modifiedDate`):
+- **SCD Type 2 dimensions** built from the per-entity silver tables (with `skipChangeCommits`) via Auto CDC (sequenced by `modifiedDate`):
   - `dim_gold_airports`, `dim_gold_flights`, `dim_gold_passengers`
 - **`gold_fact_table`**: materialized view over `silver_obt` (`airport_id`, `flight_id`, `passenger_id`, `booking_id`, `amount`, `booking_date`)
 
