@@ -7,7 +7,7 @@ from pyspark import pipelines as dp
 
 @dp.temporary_view()
 def silver_airports_view():
-    df = spark.readStream.option("skipChangeCommits", "true").table("silver_airports")
+    df = spark.readStream.option("skipChangeCommits", "true").table("silver_obt")
     df = df.select(["airport_id","airport_name","city","country","modifiedDate"])
     return df
 
@@ -25,7 +25,7 @@ dp.create_auto_cdc_flow(
 
 @dp.temporary_view()
 def silver_flights_view():
-    df = spark.readStream.option("skipChangeCommits", "true").table("silver_flights")
+    df = spark.readStream.option("skipChangeCommits", "true").table("silver_obt")
     df = df.select(["flight_id","airline","origin","destination","flight_date","modifiedDate"])
     return df
 
@@ -44,7 +44,7 @@ dp.create_auto_cdc_flow(
 
 @dp.temporary_view()
 def silver_passengers_view():
-    df = spark.readStream.option("skipChangeCommits", "true").table("silver_passengers")
+    df = spark.readStream.option("skipChangeCommits", "true").table("silver_obt")
     df = df.select(["passenger_id","name","gender","nationality","modifiedDate"])
     return df
 

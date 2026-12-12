@@ -5,8 +5,13 @@ from pyspark import pipelines as dp
 
 # --------------------------------------
 
-exp_rule = {"rule_1" : "booking_id is not null",
-            "rule_2" :"passenger_id is not null"
+exp_rule = {
+    "valid_booking_id":   "booking_id IS NOT NULL",
+    "valid_passenger_id": "passenger_id IS NOT NULL",
+    "valid_flight_id":    "flight_id IS NOT NULL",
+    "valid_airport_id":   "airport_id IS NOT NULL",
+    "valid_amount":       "amount >= 0",
+    "valid_booking_date": "booking_date IS NOT NULL"
 }
 
 @dp.table(
@@ -34,7 +39,7 @@ def trans_bookings():
 @dp.table(
     name = "silver_bookings"
 )
-@dp.expect_all(exp_rule)
+@dp.expect_all_or_drop(exp_rule)
 def silver_bookings():
     df = spark.readStream.table("trans_bookings")
     return df
@@ -54,7 +59,7 @@ def staging_airports():
 # ----------------------------------------------
 
 dp.create_streaming_table("silver_airports")
-
+dp.expect_all_or_drop(exp_rule)
 dp.create_auto_cdc_flow(
     target = "silver_airports",
     source = "staging_airports",
@@ -75,6 +80,7 @@ def staging_passengers():
 
 
 dp.create_streaming_table("silver_passengers")
+dp.expect_all_or_drop(exp_rule)
 
 dp.create_auto_cdc_flow(
     target = "silver_passengers",
@@ -98,7 +104,7 @@ def staging_flights():
 # ----------------------------------------------
 
 dp.create_streaming_table("silver_flights")
-
+dp.expect_all_or_drop(exp_rule)
 dp.create_auto_cdc_flow(
     target = "silver_flights",
     source = "staging_flights",
@@ -111,22 +117,48 @@ dp.create_auto_cdc_flow(
 
 # gold business view
 
+dp.create_streaming_table("silver_obt")
 
-@dp.table(
-    name = "silver_obt"
+@dp.append_flow(
+  target = "silver_obt",
+  name = "obt_bookings",
 )
 
-def silver_obt():
-    bookings = spark.readStream.table("silver_bookings")
-    passengers = spark.read.table("silver_passengers")
-    flights = spark.read.table("silver_flights")
-    airports = spark.read.table("silver_airports")
-    df = bookings\
-        .join(passengers,["passenger_id"])\
-        .join(flights,["flight_id"])\
-        .join(airports,["airport_id"])\
-        .drop("modifiedDate")   
+def silver_bookings():
+    df = spark.readStream.table("silver_bookings")
     return df
+
+
+@dp.append_flow(
+  target = "silver_obt",
+  name = "obt_passengers",
+)
+
+def silver_passengers():
+    df = spark.readStream.table("silver_passengers")
+    return df
+
+
+
+@dp.append_flow(
+  target = "silver_obt",
+  name = "obt_flights",
+)
+
+def silver_flights():
+    df = spark.readStream.table("silver_flights")
+    return df    
+
+
+@dp.append_flow(
+  target = "silver_obt",
+  name = "obt_airports",
+)
+
+def silver_airports():
+    df = spark.readStream.table("silver_airports")
+    return df
+
 
 
 
