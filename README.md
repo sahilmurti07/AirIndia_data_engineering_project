@@ -4,6 +4,8 @@ An end-to-end data engineering pipeline built on **Databricks** that processes A
 
 ## 📌 Project Overview
 
+![AirIndia Flight and Booking Data Pipeline Architecture](Air_india_project_image.png)
+
 Raw CSV files for 4 entities land in a Unity Catalog volume. The pipeline incrementally ingests them with Auto Loader, cleans and deduplicates them with data-quality rules and Auto CDC, and builds a Gold star schema (SCD Type 2 dimensions + fact table) ready for analytics.
 
 ```
