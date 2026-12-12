@@ -1,10 +1,9 @@
+![AirIndia Flight and Booking Data Pipeline Architecture](Air_india_project_image.png)
 # ✈️ AirIndia Flight Data Engineering Project
 
 An end-to-end data engineering pipeline built on **Databricks** that processes AirIndia flight data (bookings, flights, passengers, airports) through a **Medallion Architecture (Bronze → Silver → Gold)** using Auto Loader, Lakeflow Spark Declarative Pipelines (SDP), Delta Lake, and Unity Catalog.
 
 ## 📌 Project Overview
-
-![AirIndia Flight and Booking Data Pipeline Architecture](Air_india_project_image.png)
 
 Raw CSV files for 4 entities land in a Unity Catalog volume. The pipeline incrementally ingests them with Auto Loader, cleans and deduplicates them with data-quality rules and Auto CDC, and builds a Gold star schema (SCD Type 2 dimensions + fact table) ready for analytics.
 
