@@ -31,7 +31,7 @@ AirIndia_flight_WS/
         ├── defining and creating catalog & directory.ipynb   # Creates UC catalog + schemas (raw/bronze/silver/gold) + volumes
         ├── src_parameters.ipynb                                # Source list (bookings, flights, passengers, airports) shared via job task values
         ├── ingesting data.ipynb                                # Auto Loader (cloudFiles) bronze ingestion, parameterized by `src` widget
-        ├── my_transformation.py                                # Bronze → Silver SDP pipeline (staging, casting, expectations, Auto CDC SCD1, silver_obt)
+        ├── silver_transformations.py                                # Bronze → Silver SDP pipeline (staging, casting, expectations, Auto CDC SCD1, silver_obt)
         └── gold.py                                             # Silver → Gold SDP pipeline (SCD Type 2 dimensions + gold_fact_table)
 ```
 
@@ -49,7 +49,7 @@ AirIndia_flight_WS/
 - **Schema evolution** in `rescue` mode captures unexpected columns in `_rescued_data`
 - Checkpoints stored in `bronze_volume/{src}/checkpoint`; data written as Delta to `bronze_volume/{src}/data`
 
-### 4. Silver Transformations — `my_transformation.py` (SDP)
+### 4. Silver Transformations — `silver_transformations.py` (SDP)
 - **bookings**: staging → type casting (`booking_date`→timestamp, `amount`→double) → `silver_bookings` with data-quality **expectations** (`booking_id is not null`, `passenger_id is not null`)
 - **airports / passengers / flights**: staging views → **Auto CDC flow (SCD Type 1)** keyed on `airport_id` / `passenger_id` / `flight_id` into `silver_*` streaming tables
 - **`silver_obt`**: business view joining bookings + passengers + flights + airports
@@ -77,7 +77,7 @@ AirIndia_flight_WS/
 2. Upload the source CSVs into `/Volumes/airindia_flight_catalog/raw/raw_volume/{bookings|flights|passengers|airports}/`
 3. Run `src_parameters.ipynb` (job task) — it publishes the source list
 4. Run `ingesting data.ipynb` once per source (the `src` widget / task value selects the source)
-5. Run the SDP pipeline containing `my_transformation.py` to build the Silver layer
+5. Run the SDP pipeline containing `silver_transformations.py` to build the Silver layer
 6. Run the SDP pipeline containing `gold.py` to build the Gold star schema
 
 ## 📊 Final Data Model (Gold)
